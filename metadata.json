@@ -1,0 +1,6 @@
+{
+  "name": "PixelAI Arcade",
+  "description": "Learn AI through interactive coding tutorials, retro arcade quizzes, gamified achievements, 8-bit sound effects, and a live friend leaderboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,245 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 64));
+    }
+
+    function isValidPlayerProfile(data) {
+      return data.keys().hasAll([
+          'userId',
+          'displayName',
+          'avatarKey',
+          'friendCode',
+          'visibility',
+          'xp',
+          'level',
+          'streak',
+          'lessonsCompleted',
+          'quizzesPassed',
+          'bestQuizScore',
+          'badgesCount',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId',
+          'displayName',
+          'avatarKey',
+          'friendCode',
+          'visibility',
+          'xp',
+          'level',
+          'streak',
+          'lessonsCompleted',
+          'quizzesPassed',
+          'bestQuizScore',
+          'badgesCount',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.userId is string && isValidId(data.userId) && data.userId == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 24 && data.displayName.matches('^[a-zA-Z0-9 _\\-]+$') &&
+        data.avatarKey in ['bot_cyan', 'bot_gold', 'bot_mint', 'bot_coral', 'bot_violet'] &&
+        data.friendCode is string && data.friendCode.size() >= 6 && data.friendCode.size() <= 10 && data.friendCode.matches('^[A-Z0-9]+$') &&
+        data.visibility in ['arcade', 'private'] &&
+        data.xp is int && data.xp >= 0 && data.xp <= 100000 &&
+        data.level is int && data.level >= 1 && data.level <= 50 &&
+        data.streak is int && data.streak >= 0 && data.streak <= 365 &&
+        data.lessonsCompleted is int && data.lessonsCompleted >= 0 && data.lessonsCompleted <= 50 &&
+        data.quizzesPassed is int && data.quizzesPassed >= 0 && data.quizzesPassed <= 50 &&
+        data.bestQuizScore is int && data.bestQuizScore >= 0 && data.bestQuizScore <= 100 &&
+        data.badgesCount is int && data.badgesCount >= 0 && data.badgesCount <= 20 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll([
+          'userId',
+          'email',
+          'soundEnabled',
+          'gradeLevel',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId',
+          'email',
+          'soundEnabled',
+          'gradeLevel',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.userId is string && isValidId(data.userId) && data.userId == request.auth.uid &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.soundEnabled is bool &&
+        data.gradeLevel in ['middle', 'high', 'club', 'explorer'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserProgress(data) {
+      return data.keys().hasAll([
+          'userId',
+          'completedLessons',
+          'completedQuizzes',
+          'unlockedBadges',
+          'lastActiveDate',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId',
+          'completedLessons',
+          'completedQuizzes',
+          'unlockedBadges',
+          'lastActiveDate',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.userId is string && isValidId(data.userId) && data.userId == request.auth.uid &&
+        isValidStringList(data.completedLessons, 20) &&
+        isValidStringList(data.completedQuizzes, 20) &&
+        isValidStringList(data.unlockedBadges, 20) &&
+        data.lastActiveDate is string && data.lastActiveDate.size() == 10 && data.lastActiveDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFriendLink(data) {
+      return data.keys().hasAll(['ownerId', 'friendId', 'friendName', 'createdAt']) &&
+        data.keys().hasOnly(['ownerId', 'friendId', 'friendName', 'createdAt']) &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.friendId is string && isValidId(data.friendId) && data.friendId != request.auth.uid &&
+        data.friendName is string && data.friendName.size() >= 2 && data.friendName.size() <= 24 && data.friendName.matches('^[a-zA-Z0-9 _\\-]+$') &&
+        data.createdAt is timestamp;
+    }
+
+    // 1. Public arcade leaderboard profiles (zero PII)
+    match /playerProfiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (userId == request.auth.uid || (resource != null && existing().visibility == 'arcade'));
+      allow list: if isSignedIn() && (resource.data.visibility == 'arcade' || resource.data.userId == request.auth.uid);
+
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidPlayerProfile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isValidPlayerProfile(incoming()) &&
+        isOwner(userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarKey', 'visibility', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['xp', 'level', 'streak', 'lessonsCompleted', 'quizzesPassed', 'bestQuizScore', 'badgesCount', 'updatedAt'])
+        );
+
+      allow delete: if false;
+    }
+
+    // 2. Owner-only private PII and personal settings
+    match /userPrivate/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidUserPrivate(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isValidUserPrivate(incoming()) &&
+        isOwner(userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['soundEnabled', 'gradeLevel', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // 3. Owner-only detailed quest/quiz/badge progress
+    match /userProgress/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidUserProgress(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isValidUserProgress(incoming()) &&
+        isOwner(userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['completedLessons', 'completedQuizzes', 'unlockedBadges', 'lastActiveDate', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // 4. Owner-scoped friend links for classmate leaderboard filtering
+    match /friendLinks/{linkId} {
+      allow get: if isSignedIn() && isValidId(linkId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerified() &&
+        isValidId(linkId) &&
+        isValidFriendLink(incoming()) &&
+        linkId == incoming().ownerId + '_' + incoming().friendId &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/playerProfiles/$(incoming().friendId)) &&
+        get(/databases/$(database)/documents/playerProfiles/$(incoming().friendId)).data.visibility == 'arcade';
+
+      allow update: if false;
+
+      allow delete: if isVerified() &&
+        isValidId(linkId) &&
+        existing().ownerId == request.auth.uid;
+    }
+  }
+}

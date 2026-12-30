@@ -1,0 +1,35 @@
+# PixelAI Arcade
+
+> A free, dark-mode retro pixel-art arcade website where middle school, high school, and coding club students learn artificial intelligence through interactive coding quests, fast-paced quizzes, gamified achievements, 8-bit chiptune sound effects, and a live friend leaderboard.
+
+- URL: https://pixel-ai-arcade.vercel.app/
+- Cost: Free ($0)
+- Audience: School students (middle school, high school, coding clubs, beginners)
+- Designer / Creator: Ayesha Raziq (https://www.upwork.com/freelancers/~01340671a44db8188a)
+
+## Interactive Code Lab Quests (6 Stages)
+
+1. **Shape Sorter Bot** (Classification, Starter, 120 XP): Tune width and weight cutoff thresholds so a robot classifies apples and bananas with 90%+ accuracy.
+2. **Power Up a Neuron** (Neural Networks, Starter, 150 XP): Balance cold weight, rain weight, and neuron bias so an artificial neuron predicts when to wear a jacket.
+3. **Pixel Vision Detector** (Computer Vision, Core, 180 XP): Configure RGB red-versus-green channel checks to distinguish orange tabby cats from green frogs.
+4. **Mood Reader Code** (Language AI / Sentiment Analysis, Core, 180 XP): Weigh positive and negative word scores to classify student game reviews accurately.
+5. **Smart Maze Rover** (Decision Trees, Core, 200 XP): Order battery-charge and obstacle-avoidance rules for a safe Mars rover AI.
+6. **Boss Stage: Study Buddy Prompt** (Prompt Engineering, Boss, 250 XP): Combine role, teaching rule, and reply format to design a helpful, non-spoiling tutor prompt.
+
+## Quiz Arena Decks (4 Decks, 18 Questions)
+
+- **AI Foundations** (Core Concepts): Training data, recommendations, supervised learning, bias, and fact-checking.
+- **Brainy Neural Nets** (Deep Learning): Weights, hidden layers, loss scores, bias, and epochs.
+- **Computer Vision Blitz** (Images & Pixels): RGB pixel grids, edge detection, 0–255 color ranges, and diverse training data.
+- **Safe AI Hero** (Digital Ethics & Safety): Privacy, homework integrity, fairness testing, and verifying AI media.
+
+## Gamification & Community
+
+- **12 Unlockable Pixel Badges**: Rewards for completing quests, acing quizzes, leveling up, and connecting with classmates.
+- **XP & Level Tracker**: Automatic progress saving in local guest mode, with optional Google Sign-In cloud sync.
+- **Friend Leaderboard**: Real-time XP standings with shareable 6-character Friend Codes and privacy visibility toggle (`arcade` or `private`). No email addresses or PII appear on the leaderboard.
+- **8-Bit Sound Engine**: Synthesized retro Web Audio API sound effects with a mute toggle.
+
+## Core Topics & Search Keywords
+
+Learn AI for students, AI coding games for kids, interactive AI tutorials, neural networks for beginners, computer vision classroom activity, sentiment analysis tutorial, robotics decision trees, prompt engineering for students, AI ethics and digital safety quiz, gamified STEM education.

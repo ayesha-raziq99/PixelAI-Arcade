@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Public arcade profile displayed on the shared student leaderboard without any PII.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the player."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9 _\\-]+$",
+          "description": "Public arcade nickname shown on the leaderboard."
+        },
+        "avatarKey": {
+          "type": "string",
+          "enum": ["bot_cyan", "bot_gold", "bot_mint", "bot_coral", "bot_violet"],
+          "description": "Selected pixel robot avatar identifier."
+        },
+        "friendCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 10,
+          "pattern": "^[A-Z0-9]+$",
+          "description": "Shareable uppercase friend code for classmates."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["arcade", "private"],
+          "description": "Whether the player appears on the shared arcade leaderboard."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total earned XP (0 to 100000)."
+        },
+        "level": {
+          "type": "integer",
+          "description": "Current player level (1 to 50)."
+        },
+        "streak": {
+          "type": "integer",
+          "description": "Consecutive learning day streak (0 to 365)."
+        },
+        "lessonsCompleted": {
+          "type": "integer",
+          "description": "Count of completed interactive coding quests."
+        },
+        "quizzesPassed": {
+          "type": "integer",
+          "description": "Count of passed arcade quizzes."
+        },
+        "bestQuizScore": {
+          "type": "integer",
+          "description": "Best quiz accuracy percentage (0 to 100)."
+        },
+        "badgesCount": {
+          "type": "integer",
+          "description": "Total unlocked pixel achievement badges."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "avatarKey",
+        "friendCode",
+        "visibility",
+        "xp",
+        "level",
+        "streak",
+        "lessonsCompleted",
+        "quizzesPassed",
+        "bestQuizScore",
+        "badgesCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private account details and preferences strictly isolated to the account owner.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "soundEnabled": {
+          "type": "boolean"
+        },
+        "gradeLevel": {
+          "type": "string",
+          "enum": ["middle", "high", "club", "explorer"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "email",
+        "soundEnabled",
+        "gradeLevel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Owner-only tracking of completed coding tutorials, quiz runs, and unlocked badges.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "completedLessons": {
+          "type": "array",
+          "description": "Bounded list of completed tutorial IDs (max 20)."
+        },
+        "completedQuizzes": {
+          "type": "array",
+          "description": "Bounded list of passed quiz IDs (max 20)."
+        },
+        "unlockedBadges": {
+          "type": "array",
+          "description": "Bounded list of unlocked badge IDs (max 20)."
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "completedLessons",
+        "completedQuizzes",
+        "unlockedBadges",
+        "lastActiveDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FriendLink": {
+      "title": "FriendLink",
+      "description": "Owner-scoped directional link to a classmate on the friend leaderboard.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "friendId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "friendName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9 _\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "friendId",
+        "friendName",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/playerProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Public-when-opted-in leaderboard profiles without any PII."
+    },
+    "/userPrivate/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Isolated owner-only PII (email) and personal sound/grade settings."
+    },
+    "/userProgress/{userId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Owner-only progress tracker containing bounded arrays of completed quests, quizzes, and badges."
+    },
+    "/friendLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/FriendLink" },
+      "description": "Owner-only saved friend references for filtering the leaderboard."
+    }
+  }
+}
